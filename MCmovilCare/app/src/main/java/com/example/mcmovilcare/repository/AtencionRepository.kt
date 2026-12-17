@@ -2,6 +2,7 @@ package com.example.mcmovilcare.repository
 
 import com.example.mcmovilcare.model.Atencion
 import com.example.mcmovilcare.model.toAtencion
+import com.example.mcmovilcare.model.toDto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
@@ -17,6 +18,16 @@ class AtencionRepository(
     fun observarAtencion(id: Int): Flow<Atencion?> = flow<Atencion?> {
         emit(api.obtenerAtencion(id).toAtencion())
     }.catch { emit(ATENCIONES_RESPALDO.firstOrNull { it.id == id }) }
+
+    suspend fun listar(): List<Atencion> = api.listarAtenciones().map { it.toAtencion() }
+
+    suspend fun crear(atencion: Atencion): Atencion = api.crearAtencion(atencion.toDto()).toAtencion()
+
+    suspend fun actualizar(atencion: Atencion): Atencion = api.actualizarAtencion(atencion.id, atencion.toDto()).toAtencion()
+
+    suspend fun eliminar(id: Int) {
+        api.eliminarAtencion(id)
+    }
 
     companion object {
         private val ATENCIONES_RESPALDO = listOf(

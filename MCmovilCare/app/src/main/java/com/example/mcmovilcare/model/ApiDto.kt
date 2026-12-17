@@ -50,6 +50,8 @@ fun Equipo.toDto(): EquipoDto = EquipoDto(id, nombre, marca, modelo, estado)
 
 fun AtencionDto.toAtencion(): Atencion = Atencion(id, equipoId, estado, diagnostico, cotizacion)
 
+fun Atencion.toDto(): AtencionDto = AtencionDto(id, equipoId, estado, diagnostico, cotizacion)
+
 fun SolicitudDto.toSolicitud(): Solicitud = Solicitud(id, equipoId, descripcion, estado)
 
 fun Solicitud.toDto(): SolicitudDto = SolicitudDto(id, equipoId, descripcion, estado)

@@ -167,9 +167,17 @@ fun NavegacionApp(modifier: Modifier = Modifier) {
         composable(Rutas.ATENCIONES) {
             val viewModel: AtencionesViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val rol = sesion?.rol ?: ""
             Column {
                 OutlinedButton(onClick = { navController.popBackStack() }, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) { Text("Volver al inicio") }
-                AtencionesScreen(uiState = uiState, onAtencionClick = { navController.navigate(Rutas.detalleAtencion(it)) })
+                AtencionesScreen(
+                    uiState = uiState,
+                    puedeGestionar = rol in listOf("TECNICO", "SUPERVISOR", "ADMIN"),
+                    puedeEliminar = rol == "ADMIN",
+                    onGuardar = { id, equipoId, diagnostico, cotizacion, estado -> viewModel.guardar(id, equipoId, diagnostico, cotizacion, estado) },
+                    onEliminar = { viewModel.eliminar(it) },
+                    onAtencionClick = { navController.navigate(Rutas.detalleAtencion(it)) }
+                )
             }
         }
 
