@@ -15,6 +15,10 @@ class EquipoRepository(
         emit(api.listarEquipos().map { it.toEquipo() })
     }.catch { emit(EQUIPOS_RESPALDO) }
 
+    suspend fun listar(): List<Equipo> = runCatching {
+        api.listarEquipos().map { it.toEquipo() }
+    }.getOrElse { EQUIPOS_RESPALDO }
+
     fun observarEquipo(id: Int): Flow<Equipo?> = flow<Equipo?> {
         emit(api.obtenerEquipo(id).toEquipo())
     }.catch { emit(EQUIPOS_RESPALDO.firstOrNull { it.id == id }) }

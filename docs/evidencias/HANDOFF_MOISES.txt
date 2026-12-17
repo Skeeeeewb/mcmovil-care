@@ -1,0 +1,205 @@
+﻿Integración backend/APIs + firma APK (MCmovil Care)
+Fecha: 2026-12-17
+Repo local revisado: C:\Users\moise\Documents\Proyectos\mcmovil-care
+Objetivo: que tu compañero integre el backend/APIs en su proyecto y deje todo corriendo “como antes” (EV4), y que tú firmes el APK manualmente.
+
+No se hizo: commit, push, merge, cambio de main, cambio de tags/remoto, reset/force push, generación de APK firmado, modificación de keystore/credenciales.
+
+1) Estado real en ESTA PC (verificado)
+Rama actual: eft/preparacion (local).
+HEAD: 302cdd5 (tag: ev4-final, origin/main, main) — mismo commit base EV4.
+Working tree: limpio en el momento de dejarlo corriendo.
+Remoto: origin = https://github.com/Skeeeeewb/mcmovil-care.git
+Stashes locales (WIP EFT, no están en GitHub):
+stash@{0}: wip-eft-preparacion-local-autostash-before-run (incluye archivos nuevos/untracked: auth backend + pantallas/viewmodels Android + docs EFT).
+stash@{1}: wip-eft-preparacion-local-autostash-before-run (modificaciones tracked: controllers/services/domain/tests backend + Room/repos/navegación Android).
+Importante: el resumen RESUMEN_TRABAJO_SESION.txt del Escritorio corresponde a otra PC/rama (eft/transversal, commits a8325e3..6c59772). Ese estado no está en este repo local. En esta PC el trabajo EFT está como WIP en stash (sin commit).
+
+2) Backend/APIs que sí están en Git (EV4 base, lo que corre “como antes”)
+Stack/config
+Backend: Spring Boot 3 / Java 21 / Gradle wrapper (backend/mcmovil-api).
+Puerto API: 8080.
+MySQL local: 127.0.0.1:3306, BD mcmovil_care, usuario root, contraseña vacía (config local).
+Config: backend/mcmovil-api/src/main/resources/application.properties
+spring.jpa.hibernate.ddl-auto=update
+spring.sql.init.mode=always
+spring.jpa.defer-datasource-initialization=true
+Seed: backend/mcmovil-api/src/main/resources/data.sql (3 equipos, 6 atenciones 1001-1006, 2 decisiones).
+Endpoints EV4 (sin auth)
+Base: http://localhost:8080/api
+
+Equipos (/api/equipos)
+
+GET /api/equipos — listar
+GET /api/equipos/{id} — obtener
+POST /api/equipos — crear
+PUT /api/equipos/{id} — actualizar
+DELETE /api/equipos/{id} — eliminar
+Atenciones (/api/atenciones)
+
+GET /api/atenciones — listar
+GET /api/atenciones/equipo/{equipoId} — por equipo
+GET /api/atenciones/{id} — obtener
+POST /api/atenciones — crear
+PUT /api/atenciones/{id} — actualizar
+DELETE /api/atenciones/{id} — eliminar
+Decisión cotización (/api/atenciones/{atencionId}/decision)
+
+GET /api/atenciones/{atencionId}/decision — obtener
+PUT /api/atenciones/{atencionId}/decision — guardar/actualizar
+Solicitudes (/api/solicitudes)
+
+GET /api/solicitudes — listar
+GET /api/solicitudes/equipo/{equipoId} — por equipo
+GET /api/solicitudes/{id} — obtener
+POST /api/solicitudes — crear
+PUT /api/solicitudes/{id} — actualizar
+DELETE /api/solicitudes/{id} — eliminar
+Verificación real hecha en esta PC (EV4 base)
+MySQL levantado (Laragon MySQL 8.4, puerto 3306).
+Backend levantado con gradlew.bat bootRun (puerto 8080).
+GET http://127.0.0.1:8080/api/equipos → 200 (retorna 3 equipos seed).
+GET http://127.0.0.1:8080/api/solicitudes → 200 ([]).
+Android unit tests EV4: :app:testDebugUnitTest → BUILD SUCCESSFUL.
+3) Backend/APIs WIP EFT (solo en ESTA PC, stash local, NO en GitHub)
+Esto existe solo en stashes locales. No hacer push. Sirve como referencia para integración manual.
+
+Archivos nuevos (stash@{0}, untracked)
+Backend:
+
+backend/.../web/AuthController.java — auth:
+POST /api/auth/register
+POST /api/auth/login
+POST /api/auth/recovery
+POST /api/auth/recover
+GET /api/auth/me
+PUT /api/auth/profile
+POST /api/auth/logout
+backend/.../web/UsuarioController.java — admin usuarios:
+GET /api/usuarios
+PUT /api/usuarios/{id}/rol
+PUT /api/usuarios/{id}/estado
+backend/.../web/AuthFilter.java — Bearer + autorización por rol.
+backend/.../service/AuthService.java, PasswordService.java (PBKDF2).
+backend/.../config/DemoDataConfig.java — seed usuarios demo (4 roles).
+Dominio/repos/DTOs: Usuario, RolUsuario, SesionAuth, TokenRecuperacion, repos y DTOs auth/solicitud/decisión.
+Android (WIP): AuthModels.kt, AuthRepository.kt, SesionRepository.kt, SessionStore.kt, AuthScreens.kt, GestionScreens.kt, AuthViewModel.kt, GestionViewModel.kt + cambios en navegación/repos/Room.
+
+Docs WIP: AUDITORIA-EFT.md, PLAN-IMPLEMENTACION-EFT.md.
+
+Modificaciones tracked (stash@{1})
+Backend: Solicitud.java, Atencion/Decision/Equipo/Solicitud Service+Controller, ApiExceptionHandler, tests de servicios.
+Android: ApiClient.kt, NavegacionApp.kt, SolicitudRepository.kt, SolicitudViewModel.kt, AppDatabase.kt (v3), SolicitudDao/Entity, tests.
+Estado del WIP (real)
+Backend WIP: llegó a compilar y pasar gradlew.bat test (BUILD SUCCESSFUL) en esta sesión anterior.
+Android WIP: NO compila actualmente (errores de refactor/incompatibilidad, p. ej. DecisionCotizacionRepository/DAO/ViewModel). Requiere corrección antes de instalar.
+Por eso para correr “como antes” se dejó aplicada la base EV4 (WIP en stash).
+4) Cómo pasarlo por Git / a la otra PC (correcto)
+Opción recomendada para “como antes” (EV4 estable)
+En la PC del compañero:
+
+git clone https://github.com/Skeeeeewb/mcmovil-care.git
+cd mcmovil-care
+git checkout main   # o el tag ev4-final
+Esto entrega el backend/APIs EV4 que sí están en GitHub.
+
+Opción para llevar también el WIP local de ESTA PC (sin push)
+En ESTA PC (donde están los stashes), exportar parches:
+
+cd C:\Users\moise\Documents\Proyectos\mcmovil-care
+mkdir handoff -ErrorAction SilentlyContinue
+git stash show -p "stash@{1}" > handoff/eft-wip-tracked.patch
+git stash show -p --include-untracked "stash@{0}" > handoff/eft-wip-untracked.patch
+git stash list > handoff/stashes.txt
+Luego enviar esos .patch + este .md al compañero.
+
+En la PC del compañero (sobre una rama nueva local, no main):
+
+git checkout -b eft/integracion-local
+git apply --check handoff/eft-wip-tracked.patch
+git apply handoff/eft-wip-tracked.patch
+git apply --check handoff/eft-wip-untracked.patch
+git apply handoff/eft-wip-untracked.patch
+Si hay conflictos, resolverlos manualmente (esperable si su proyecto ya avanzó).
+
+Opción ZIP (simple)
+Comprimir toda la carpeta mcmovil-care (incluye .git y stashes locales) y pasarla. Útil para no perder stashes, pero pesa más.
+
+5) Instrucciones para que OpenCode del compañero integre backend/APIs (EV4 “como antes”)
+Pídele que le diga a su OpenCode algo como:
+
+“Integra el backend/APIs de MCmovil Care en este proyecto sin romper lo existente. Usa como referencia backend/mcmovil-api (Spring Boot Java/MySQL) y la app Android en MCmovilCare. No hagas git push, no hagas commits automáticos, no toques main/tags. Primero inspecciona el código real, luego integra y compila/prueba.”
+
+Checklist de integración (orden)
+Copiar backend (si no existe): carpeta completa backend/mcmovil-api/.
+Verificar Java 21 instalado (java -version).
+Levantar MySQL local (puerto 3306). Crear/usar BD mcmovil_care (o dejar que la cree por URL).
+Revisar application.properties: URL/usuario/password MySQL según la PC local (no subir credenciales reales).
+Levantar API:
+cd backend\mcmovil-api
+.\gradlew.bat bootRun
+Validar endpoints:
+GET http://127.0.0.1:8080/api/equipos → 200
+GET http://127.0.0.1:8080/api/solicitudes → 200
+Configurar URL en app Android según entorno:
+Emulador + backend en misma PC: http://10.0.2.2:8080/api/
+Celular físico en misma WiFi: http://IP_DEL_NOTEBOOK:8080/api/
+Ngrok (si se usa): https://<tu-subdominio>.ngrok-free.dev/api/
+Build debug con URL correcta:
+cd MCmovilCare
+.\gradlew.bat :app:installDebug -PbackendUrl=http://IP_O_10.0.2.2:8080/api/
+Si falla instalación por firma previa en emulador: desinstalar solo el paquete del emulador (adb uninstall com.example.mcmovilcare) y volver a instalar. (No tocar APK firmado del repo.)
+Pruebas:
+Backend: cd backend\mcmovil-api; .\gradlew.bat test
+Android: cd MCmovilCare; .\gradlew.bat :app:testDebugUnitTest
+Datos que debe respetar la integración
+backendUrl se inyecta por BuildConfig.BACKEND_URL (Gradle property backendUrl, default ngrok EV4).
+La app usa Retrofit/Room/MVVM existente; no cambiar arquitectura.
+CORS backend ya permite origen local (CorsConfig).
+No exponer secretos/keystore.
+6) Para presentar en otro notebook (demo)
+Instalar/abrir MySQL (3306).
+Levantar backend: backend\mcmovil-api\gradlew.bat bootRun (8080).
+Confirmar API: navegador/Postman a http://localhost:8080/api/equipos.
+Conectar notebook y celular a la misma red (o hotspot).
+Obtener IP local del notebook (IPv4). Abrir firewall Windows para puerto 8080 (red privada).
+Instalar app debug apuntando a esa IP:
+.\gradlew.bat :app:installDebug -PbackendUrl=http://IP_DEL_NOTEBOOK:8080/api/
+Si usan ngrok: iniciar túnel a http://localhost:8080 y usar URL HTTPS de ngrok en backendUrl.
+Nota ngrok/APK firmado: el APK firmado lleva la URL fijada al compilar. Si la URL cambia, hay que generar/instalar un build con la URL nueva (debug) o usar el mismo dominio ngrok configurado.
+
+7) Instrucciones para FIRMAR APK (tú, manual)
+No firmé nada. No sobrescribí el APK original. No creé/modifiqué keystore.
+
+Antes de firmar
+Confirma qué URL debe llevar el APK (queda “quemada” en build):
+EV4/ngrok (default actual): https://dwindle-squishier-fetch.ngrok-free.dev/api/
+Local notebook/LAN: http://IP_DEL_NOTEBOOK:8080/api/ (solo sirve en esa red)
+Confirma que el código a firmar es el correcto (actualmente en esta PC está la base EV4 limpia; el WIP EFT está en stash y no compila en Android).
+Comando de firma/build release (usa firma existente del proyecto)
+Desde MCmovilCare:
+
+cd C:\Users\moise\Documents\Proyectos\mcmovil-care\MCmovilCare
+.\gradlew.bat :app:assembleRelease -PbackendUrl=https://dwindle-squishier-fetch.ngrok-free.dev/api/
+(ajusta -PbackendUrl=... si necesitas otra URL).
+
+Salida esperada (NO pisa el original)
+APK generado por Gradle: MCmovilCare\app\build\outputs\apk\release\app-release.apk
+APK firmado original (NO tocar/sobrescribir): MCmovilCare\app\release\mcmovil-care-release.apk
+Después de generar (recomendado)
+Verificar firma:
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<VERSION>\apksigner.bat" verify --print-certs MCmovilCare\app\build\outputs\apk\release\app-release.apk
+Copiar manualmente con nombre nuevo (sin reemplazar el original), por ejemplo:
+MCmovilCare\app\release\mcmovil-care-release-eft.apk (solo si tú decides)
+Guardar hash:
+Get-FileHash .\app\build\outputs\apk\release\app-release.apk -Algorithm SHA256
+Qué NO hacer al firmar
+No sobrescribir MCmovilCare\app\release\mcmovil-care-release.apk.
+No crear keystore nuevo.
+No cambiar alias/contraseñas/credenciales de firma.
+No commitear secretos.
+8) Resumen rápido para tu compañero
+Lo que puede sacar de Git ahora mismo: backend/APIs EV4 completas (base 302cdd5 / main / ev4-final).
+Lo que NO está en GitHub: WIP EFT (auth/roles/usuarios + cambios Android) = solo stashes locales en esta PC.
+Para correr como antes: MySQL + bootRun backend + app con backendUrl correcto.
+Para integrar WIP EFT: exportar/aplicar parches desde esta PC y luego corregir compilación Android WIP (actualmente no compila).

@@ -1,0 +1,165 @@
+RESUMEN DE TRABAJO REALIZADO - MCmovil Care (EFT DSY1105)
+Fecha de generación: 2026-12-17
+Rama de trabajo: eft/transversal (local, sin push)
+Base: main = ev4-final = 302cdd5 (2026-11-27)
+Autor de commits de esta sesión: Matías Muñoz <matias.munoz.c05@gmail.com>
+Repositorio: https://github.com/Skeeeeewb/mcmovil-care
+Directorio de trabajo: C:\Users\Matiu\Documents\mcmovil-care
+
+============================================================
+1) DIAGNÓSTICO INICIAL (solo lectura)
+============================================================
+- Se clonó/inspeccionó el repo y se confirmó base: main = ev4-final = 302cdd5.
+- Se revisó la pauta EFT (PDF: C:\Users\Matiu\Downloads\EFT_DSY1105_Encargo_ Estudiante.pdf).
+- Se identificaron brechas críticas: 4 roles, auth completa (login/registro/recuperación/perfil), autorización backend, CRUD UI por rol, cobertura >=80% lógica Android demostrada, evidencia runtime/E2E y trazabilidad.
+- Se crearon documentos EFT iniciales: docs/eft/MATRIZ_PAUTA.md, DECISIONES.md, DEFENSA.md, PLAN_TRABAJO.md, MAPA_CODIGO.md.
+
+Decisiones aprobadas por el usuario:
+- A1: Spring Boot auth simple + BCrypt (spring-security-crypto) + token opaco en BD/sesión (sin Spring Security completo/JWT).
+- R1: 4 roles de negocio: CLIENTE, TECNICO, SUPERVISOR, ADMIN.
+- P1: recuperación por código temporal en BD con expiración (sin SMTP); respuesta incluye codigoDemo (modo académico).
+- M1: mantener un solo backend modular por ahora y justificar.
+
+============================================================
+2) COMMITS REALIZADOS (eft/transversal, no push)
+============================================================
+a8325e3 2026-12-16 Matías Muñoz  docs(eft): registra diagnostico inicial y matriz de pauta
+4150be8 2026-12-16 Matías Muñoz  feat(api): agrega autenticacion base con roles y recuperacion
+6718493 2026-12-16 Matías Muñoz  test(api): cubre autenticacion y valida solicitudes
+114c9f7 2026-12-16 Matías Muñoz  feat(android): integra autenticacion y sesion por token
+add74fa 2026-12-16 Matías Muñoz  fix(android): maneja expiracion de sesion y muestra rol
+129faa4 2026-12-16 Matías Muñoz  feat(android): agrega crud de equipos para roles administrativos
+48892d0 2026-12-16 Matías Muñoz  feat(roles): agrega gestion administrativa de usuarios y roles
+5a6a38b 2026-12-16 Matías Muñoz  feat(android): completa crud de solicitudes por rol
+24839ac 2026-12-16 Matías Muñoz  feat(android): agrega gestion crud de atenciones por rol
+20c5fa4 2026-12-17 Matías Muñoz  test(android): eleva cobertura de logica a 80%
+6c59772 2026-12-17 Matías Muñoz  docs(eft): cierra evidencia y artefactos C4-A
+
+No se hizo push. No se hizo merge. main y tag ev4-final siguen en 302cdd5.
+
+============================================================
+3) IMPLEMENTACIÓN BACKEND (Spring Boot)
+============================================================
+- Auth simple: /api/auth/register, /api/auth/login, /api/auth/logout, /api/auth/recuperar, /api/auth/restablecer, /api/auth/perfil.
+- Entidades: Usuario, Rol, Sesion, RecuperacionPassword (además de las existentes Equipo, Atencion, Solicitud, Decision).
+- Seguridad: AuthInterceptor valida Bearer token y reglas por rol para /api/**.
+- Roles: CLIENTE, TECNICO, SUPERVISOR, ADMIN (sembrados en DatosInicialesConfig).
+- Usuarios demo sembrados:
+  - admin@mcmovil.cl / Admin123
+  - supervisor@mcmovil.cl / Supervisor123
+  - tecnico@mcmovil.cl / Tecnico123
+  - cliente@mcmovil.cl / Cliente123
+- Recuperación P1: código temporal en BD con expiración; endpoint devuelve codigoDemo (sin SMTP).
+- Gestión admin: GET /api/usuarios, PUT /api/usuarios/{id}/rol.
+
+============================================================
+4) IMPLEMENTACIÓN ANDROID (Kotlin/Compose MVVM)
+============================================================
+- Sesión local: SesionLocalRepository (SharedPreferences) + SesionManager (evento 401).
+- Retrofit: interceptor Bearer token (ApiClient.tokenProveedor); limpieza de sesión en 401 global.
+- Auth UI: LoginScreen, RegistroScreen, RecuperarPasswordScreen, PerfilScreen.
+- SesionViewModel maneja login/registro/recuperación/restablecer/perfil/logout/expiración.
+- Navegación actualizada para flujos de cuenta y vistas por rol.
+- CRUD UI por rol:
+  - Equipos: crear/editar/eliminar (roles administrativos según backend).
+  - Solicitudes: crear/editar/eliminar según rol.
+  - Atenciones: crear/editar/eliminar según rol.
+  - Usuarios: pantalla admin para listar y cambiar rol.
+- Cambio posterior (NO commiteado, solicitado por usuario): se agregaron botones de "Cuentas de prueba" en LoginScreen para autocompletar e iniciar sesión rápido (Admin/Supervisor/Técnico/Cliente).
+
+Archivo modificado sin commit al momento de este resumen:
+- MCmovilCare/app/src/main/java/com/example/mcmovilcare/ui/LoginScreen.kt
+
+============================================================
+5) PRUEBAS Y COBERTURA (verificado)
+============================================================
+Android (comando):
+  cd MCmovilCare
+  $env:ANDROID_HOME='C:\Users\Matiu\AppData\Local\Android\Sdk'
+  .\gradlew.bat :app:testDebugUnitTest :app:jacocoTestReport
+
+Resultado: BUILD SUCCESSFUL
+- Suites: 22
+- Tests: 84
+
+Cobertura JaCoCo (scope configurado en MCmovilCare/app/build.gradle.kts: repository, viewmodel, model/ValidacionSolicitud*, model/ApiDtoKt*):
+- Total: 80.0% instrucciones (5182/6462), 56.9% ramas (145/255)
+- viewmodel: 85.8% instrucciones, 65.2% ramas
+- repository: 71.0% instrucciones, 45.5% ramas
+- model: 78.8% instrucciones, 75.0% ramas
+
+Backend (comando):
+  cd backend/mcmovil-api
+  .\gradlew.bat test
+
+Resultado: BUILD SUCCESSFUL
+- Suites: 5
+- Tests: 22
+- Cobertura JaCoCo backend (informativa): 44.2% instrucciones, 29.1% ramas.
+
+============================================================
+6) APK RELEASE (verificado)
+============================================================
+- Se generó APK release: .\gradlew.bat :app:assembleRelease
+- Artefacto: MCmovilCare/app/release/mcmovil-care-release.apk
+- Tamaño: 2,982,312 bytes
+- Fecha generación: 2026-12-17 15:23:27
+- SHA-256: b4a4c65c2648055f46805693b4b07a2d03fb9b99055459d3863ad716706be54d
+- Firma verificada con apksigner (v2 OK): MCmovilCare/app/release/verificacion-firma.txt
+- Hash registrado: MCmovilCare/app/release/SHA256SUMS.txt
+
+Nota: el APK release se construyó con el BACKEND_URL por defecto del proyecto (ngrok). Para prueba local en emulador se usó build debug con URL local.
+
+============================================================
+7) EJECUCIÓN LOCAL EN ESTA PC (verificado en esta sesión)
+============================================================
+A pedido del usuario se dejó el proyecto corriendo localmente:
+
+- MySQL 8.4.9 instalado con winget (Oracle.MySQL).
+  - Data dir inicializado: C:\Users\Matiu\AppData\Local\Temp\opencode\mysql\data (root sin password).
+  - mysqld corriendo en 127.0.0.1:3306.
+
+- Backend Spring Boot corriendo (gradlew bootRun) en http://127.0.0.1:8080.
+  - Smoke test API OK:
+    - POST /api/auth/login admin@mcmovil.cl -> token OK
+    - GET /api/equipos (con Bearer token) -> 3
+    - GET /api/usuarios -> 4
+    - GET /api/solicitudes -> 0
+    - GET /api/atenciones -> 6
+
+- Emulador Android: Medium_Phone_API_37.0 (emulator-5554) conectado.
+- App instalada en emulador:
+  - Debug instalado con URL local: .\gradlew.bat :app:installDebug -PbackendUrl=http://127.0.0.1:8080/api/
+  - Se configuró adb reverse tcp:8080 tcp:8080 para que localhost del emulador llegue al backend del host.
+  - App lanzada (MainActivity). Se limpió data para mostrar Login.
+
+Incidencia encontrada y corregida:
+- "No se pudo conectar con el servidor" al iniciar sesión desde emulador: la build previa apuntaba a 10.0.2.2 y no llegaba al host en este entorno. Se corrigió usando backendUrl http://127.0.0.1:8080/api/ + adb reverse.
+
+============================================================
+8) DOCUMENTOS/EVIDENCIA ACTUALIZADOS
+============================================================
+- docs/eft/MATRIZ_PAUTA.md (matriz con estado real, evidencia y pendientes honestos)
+- docs/eft/DEFENSA.md (guion defensa)
+- docs/eft/PLAN_TRABAJO.md (estado final verificado)
+- docs/eft/DECISIONES.md (decisiones aprobadas/implementadas)
+- docs/evidencias/C4A_VERIFICACION.md (evidencia de tests, cobertura, APK, runtime)
+- docs/evidencias/RESUMEN_TRABAJO_SESION.txt (este archivo)
+
+============================================================
+9) PENDIENTES / NO COMPROBADO
+============================================================
+- Prueba manual E2E completa en UI del emulador/dispositivo (login por rol, CRUD completo, recuperación, perfil) guiada por el usuario.
+- Prueba de cámara/galería con permisos concedido/denegado en dispositivo/emulador.
+- Prueba DummyJSON en vivo desde la app.
+- Instalación del APK release firmado en dispositivo físico y verificación de funcionamiento con backend accesible desde ese dispositivo (requiere URL/red adecuada, no 127.0.0.1).
+- Verificación en vivo del tablero Trello.
+- Commits EFT de Moisés Pontigo en esta rama (no inventados).
+- Decidir si se commitea el cambio no commiteado de LoginScreen (cuentas de prueba).
+
+============================================================
+10) ESTADO GIT AL GENERAR ESTE RESUMEN
+============================================================
+## eft/transversal
+ M MCmovilCare/app/src/main/java/com/example/mcmovilcare/ui/LoginScreen.kt
+ (y este archivo de resumen si se guarda)

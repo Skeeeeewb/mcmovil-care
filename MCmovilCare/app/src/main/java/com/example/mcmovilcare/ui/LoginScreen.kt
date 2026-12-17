@@ -20,6 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
+private val CUENTAS_PRUEBA = listOf(
+    Triple("Admin", "admin@mcmovil.cl", "Admin123"),
+    Triple("Supervisor", "supervisor@mcmovil.cl", "Supervisor123"),
+    Triple("Técnico", "tecnico@mcmovil.cl", "Tecnico123"),
+    Triple("Cliente", "cliente@mcmovil.cl", "Cliente123")
+)
+
 @Composable
 fun LoginScreen(
     cargando: Boolean,
@@ -43,5 +50,20 @@ fun LoginScreen(
         OutlinedButton(onClick = onIrRegistro, modifier = Modifier.fillMaxWidth()) { Text("Crear cuenta") }
         OutlinedButton(onClick = onIrRecuperar, modifier = Modifier.fillMaxWidth()) { Text("Recuperar contraseña") }
         if (cargando) CircularProgressIndicator()
+
+        Text("Cuentas de prueba", style = MaterialTheme.typography.titleMedium)
+        CUENTAS_PRUEBA.forEach { (rol, correo, clave) ->
+            OutlinedButton(
+                onClick = {
+                    email = correo
+                    password = clave
+                    onLogin(correo, clave)
+                },
+                enabled = !cargando,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("$rol: $correo")
+            }
+        }
     }
 }
