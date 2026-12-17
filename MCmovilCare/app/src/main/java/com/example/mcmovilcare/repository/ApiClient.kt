@@ -37,6 +37,15 @@ interface McmovilApi {
     @GET("equipos/{id}")
     suspend fun obtenerEquipo(@Path("id") id: Int): EquipoDto
 
+    @POST("equipos")
+    suspend fun crearEquipo(@Body equipo: EquipoDto): EquipoDto
+
+    @PUT("equipos/{id}")
+    suspend fun actualizarEquipo(@Path("id") id: Int, @Body equipo: EquipoDto): EquipoDto
+
+    @retrofit2.http.DELETE("equipos/{id}")
+    suspend fun eliminarEquipo(@Path("id") id: Int): retrofit2.Response<Unit>
+
     @GET("atenciones")
     suspend fun listarAtenciones(): List<AtencionDto>
 

@@ -19,6 +19,7 @@ fun InicioScreen(
     rol: String,
     onEquiposClick: () -> Unit,
     onAtencionesClick: () -> Unit,
+    onGestionEquiposClick: () -> Unit,
     onPerfilClick: () -> Unit,
     onCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier
@@ -44,6 +45,7 @@ fun InicioScreen(
             Text("Acceso operativo: puedes revisar y gestionar atenciones según tu rol.")
         }
         if (esSupervisor || esAdmin) {
+            Button(onClick = onGestionEquiposClick, modifier = Modifier.fillMaxWidth()) { Text("Gestionar equipos (CRUD)") }
             Text("Acceso supervisor/admin: puedes gestionar información operativa del taller.")
         }
         if (esAdmin) {

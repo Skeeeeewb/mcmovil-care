@@ -46,6 +46,8 @@ data class Producto(
 
 fun EquipoDto.toEquipo(): Equipo = Equipo(id, nombre, marca, modelo, estado)
 
+fun Equipo.toDto(): EquipoDto = EquipoDto(id, nombre, marca, modelo, estado)
+
 fun AtencionDto.toAtencion(): Atencion = Atencion(id, equipoId, estado, diagnostico, cotizacion)
 
 fun SolicitudDto.toSolicitud(): Solicitud = Solicitud(id, equipoId, descripcion, estado)

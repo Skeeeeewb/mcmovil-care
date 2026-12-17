@@ -1,6 +1,7 @@
 package com.example.mcmovilcare.repository
 
 import com.example.mcmovilcare.model.Equipo
+import com.example.mcmovilcare.model.toDto
 import com.example.mcmovilcare.model.toEquipo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -17,6 +18,14 @@ class EquipoRepository(
     fun observarEquipo(id: Int): Flow<Equipo?> = flow<Equipo?> {
         emit(api.obtenerEquipo(id).toEquipo())
     }.catch { emit(EQUIPOS_RESPALDO.firstOrNull { it.id == id }) }
+
+    suspend fun crear(equipo: Equipo): Equipo = api.crearEquipo(equipo.toDto()).toEquipo()
+
+    suspend fun actualizar(equipo: Equipo): Equipo = api.actualizarEquipo(equipo.id, equipo.toDto()).toEquipo()
+
+    suspend fun eliminar(id: Int) {
+        api.eliminarEquipo(id)
+    }
 
     companion object {
         private val EQUIPOS_RESPALDO = listOf(

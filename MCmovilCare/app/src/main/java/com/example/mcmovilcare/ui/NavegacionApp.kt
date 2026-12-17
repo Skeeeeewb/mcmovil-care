@@ -21,6 +21,7 @@ import com.example.mcmovilcare.viewmodel.AtencionesViewModel
 import com.example.mcmovilcare.viewmodel.DetalleAtencionViewModel
 import com.example.mcmovilcare.viewmodel.DetalleEquipoViewModel
 import com.example.mcmovilcare.viewmodel.EquiposViewModel
+import com.example.mcmovilcare.viewmodel.GestionEquiposViewModel
 import com.example.mcmovilcare.viewmodel.SesionViewModel
 import com.example.mcmovilcare.viewmodel.SolicitudViewModel
 
@@ -31,6 +32,7 @@ private object Rutas {
     const val PERFIL = "perfil"
     const val INICIO = "inicio"
     const val EQUIPOS = "equipos"
+    const val GESTION_EQUIPOS = "gestionEquipos"
     const val ATENCIONES = "atenciones"
     const val DETALLE_EQUIPO = "detalle/{equipoId}"
     const val SOLICITUD = "solicitud/{equipoId}"
@@ -94,6 +96,7 @@ fun NavegacionApp(modifier: Modifier = Modifier) {
                     rol = actual.rol,
                     onEquiposClick = { navController.navigate(Rutas.EQUIPOS) },
                     onAtencionesClick = { navController.navigate(Rutas.ATENCIONES) },
+                    onGestionEquiposClick = { navController.navigate(Rutas.GESTION_EQUIPOS) },
                     onPerfilClick = { sesionViewModel.limpiarMensajes(); navController.navigate(Rutas.PERFIL) },
                     onCerrarSesion = { sesionViewModel.logout(); navController.navigate(Rutas.LOGIN) { popUpTo(0) { inclusive = true } } }
                 )
@@ -107,6 +110,17 @@ fun NavegacionApp(modifier: Modifier = Modifier) {
                 OutlinedButton(onClick = { navController.popBackStack() }, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) { Text("Volver al inicio") }
                 EquiposScreen(uiState = uiState, onEquipoClick = { navController.navigate(Rutas.detalleEquipo(it)) })
             }
+        }
+
+        composable(Rutas.GESTION_EQUIPOS) {
+            val viewModel: GestionEquiposViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            GestionEquiposScreen(
+                uiState = uiState,
+                onGuardar = { id, nombre, marca, modelo, estado -> viewModel.guardar(id, nombre, marca, modelo, estado) },
+                onEliminar = { viewModel.eliminar(it) },
+                onVolver = { navController.popBackStack() }
+            )
         }
 
         composable(route = Rutas.DETALLE_EQUIPO, arguments = listOf(navArgument(Rutas.ARG_EQUIPO_ID) { type = NavType.IntType })) { entry ->
