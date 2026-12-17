@@ -20,6 +20,7 @@ fun InicioScreen(
     onEquiposClick: () -> Unit,
     onAtencionesClick: () -> Unit,
     onGestionEquiposClick: () -> Unit,
+    onGestionUsuariosClick: () -> Unit,
     onPerfilClick: () -> Unit,
     onCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier
@@ -49,6 +50,7 @@ fun InicioScreen(
             Text("Acceso supervisor/admin: puedes gestionar información operativa del taller.")
         }
         if (esAdmin) {
+            Button(onClick = onGestionUsuariosClick, modifier = Modifier.fillMaxWidth()) { Text("Gestionar usuarios y roles") }
             Text("Acceso admin: control total de usuarios y mantenimiento.")
         }
 

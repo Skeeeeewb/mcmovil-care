@@ -41,6 +41,10 @@ class AuthRepository(
         return actualizado
     }
 
+    suspend fun listarUsuarios() = api.listarUsuarios()
+
+    suspend fun cambiarRol(id: Long, rol: String) = api.cambiarRol(id, com.example.mcmovilcare.model.CambioRolRequest(rol))
+
     suspend fun logout() {
         runCatching { api.logout() }
         sesionLocal.limpiar()

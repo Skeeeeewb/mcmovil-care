@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -104,6 +105,21 @@ public class AuthService {
         }
         usuario.setNombre(request.nombre().trim());
         usuario.setEmail(email);
+        return toResponse(usuarioRepository.save(usuario));
+    }
+
+    public List<UsuarioResponse> listarUsuarios() {
+        return usuarioRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    public UsuarioResponse cambiarRol(Long id, String rolTexto) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        try {
+            usuario.setRol(Rol.valueOf(rolTexto.trim().toUpperCase(Locale.ROOT)));
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rol inválido");
+        }
         return toResponse(usuarioRepository.save(usuario));
     }
 

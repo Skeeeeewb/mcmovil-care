@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.mcmovilcare.repository.SesionManager
+import com.example.mcmovilcare.viewmodel.AdminUsuariosViewModel
 import com.example.mcmovilcare.viewmodel.AtencionesViewModel
 import com.example.mcmovilcare.viewmodel.DetalleAtencionViewModel
 import com.example.mcmovilcare.viewmodel.DetalleEquipoViewModel
@@ -33,6 +34,7 @@ private object Rutas {
     const val INICIO = "inicio"
     const val EQUIPOS = "equipos"
     const val GESTION_EQUIPOS = "gestionEquipos"
+    const val GESTION_USUARIOS = "gestionUsuarios"
     const val ATENCIONES = "atenciones"
     const val DETALLE_EQUIPO = "detalle/{equipoId}"
     const val SOLICITUD = "solicitud/{equipoId}"
@@ -97,6 +99,7 @@ fun NavegacionApp(modifier: Modifier = Modifier) {
                     onEquiposClick = { navController.navigate(Rutas.EQUIPOS) },
                     onAtencionesClick = { navController.navigate(Rutas.ATENCIONES) },
                     onGestionEquiposClick = { navController.navigate(Rutas.GESTION_EQUIPOS) },
+                    onGestionUsuariosClick = { navController.navigate(Rutas.GESTION_USUARIOS) },
                     onPerfilClick = { sesionViewModel.limpiarMensajes(); navController.navigate(Rutas.PERFIL) },
                     onCerrarSesion = { sesionViewModel.logout(); navController.navigate(Rutas.LOGIN) { popUpTo(0) { inclusive = true } } }
                 )
@@ -119,6 +122,16 @@ fun NavegacionApp(modifier: Modifier = Modifier) {
                 uiState = uiState,
                 onGuardar = { id, nombre, marca, modelo, estado -> viewModel.guardar(id, nombre, marca, modelo, estado) },
                 onEliminar = { viewModel.eliminar(it) },
+                onVolver = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.GESTION_USUARIOS) {
+            val viewModel: AdminUsuariosViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            AdminUsuariosScreen(
+                uiState = uiState,
+                onCambiarRol = { id, rol -> viewModel.cambiarRol(id, rol) },
                 onVolver = { navController.popBackStack() }
             )
         }

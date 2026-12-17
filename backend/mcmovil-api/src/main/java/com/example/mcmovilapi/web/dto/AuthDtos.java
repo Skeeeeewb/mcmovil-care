@@ -42,4 +42,8 @@ public class AuthDtos {
             @NotBlank(message = "El nombre es obligatorio") String nombre,
             @Email(message = "El correo no es válido") @NotBlank(message = "El correo es obligatorio") String email
     ) {}
+
+    public record CambioRolRequest(
+            @NotBlank(message = "El rol es obligatorio") String rol
+    ) {}
 }

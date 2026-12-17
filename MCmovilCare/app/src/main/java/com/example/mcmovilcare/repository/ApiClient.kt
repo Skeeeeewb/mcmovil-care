@@ -92,6 +92,12 @@ interface AuthApi {
 
     @PUT("auth/perfil")
     suspend fun actualizarPerfil(@Body request: PerfilUpdateRequest): UsuarioDto
+
+    @GET("usuarios")
+    suspend fun listarUsuarios(): List<UsuarioDto>
+
+    @PUT("usuarios/{id}/rol")
+    suspend fun cambiarRol(@Path("id") id: Long, @Body request: com.example.mcmovilcare.model.CambioRolRequest): UsuarioDto
 }
 
 interface DummyJsonApi {

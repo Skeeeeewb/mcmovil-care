@@ -5,6 +5,7 @@ data class RegistroRequest(val nombre: String, val email: String, val password: 
 data class RecuperarPasswordRequest(val email: String)
 data class RestablecerPasswordRequest(val email: String, val codigo: String, val nuevaPassword: String)
 data class PerfilUpdateRequest(val nombre: String, val email: String)
+data class CambioRolRequest(val rol: String)
 
 data class UsuarioDto(val id: Long = 0, val nombre: String = "", val email: String = "", val rol: String = "")
 data class AuthResponse(val token: String = "", val usuario: UsuarioDto = UsuarioDto())

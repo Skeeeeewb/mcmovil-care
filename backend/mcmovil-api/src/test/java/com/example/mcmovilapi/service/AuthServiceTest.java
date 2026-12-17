@@ -138,4 +138,16 @@ class AuthServiceTest {
 
         assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
     }
+
+    @Test
+    void cambiarRolActualizaUsuario() {
+        Usuario usuario = new Usuario(3L, "Cliente", "cliente@mcmovil.cl", encoder.encode("Cliente123"), Rol.CLIENTE, true);
+        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(usuario));
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var respuesta = authService.cambiarRol(3L, "TECNICO");
+
+        assertEquals(Rol.TECNICO, respuesta.rol());
+        verify(usuarioRepository).save(usuario);
+    }
 }
