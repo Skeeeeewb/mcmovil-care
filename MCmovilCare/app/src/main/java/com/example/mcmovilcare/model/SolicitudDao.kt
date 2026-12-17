@@ -17,4 +17,7 @@ interface SolicitudDao {
 
     @Query("SELECT * FROM solicitudes ORDER BY id DESC")
     fun obtenerTodas(): Flow<List<SolicitudEntity>>
+
+    @Query("DELETE FROM solicitudes WHERE id = :id")
+    suspend fun eliminarPorId(id: Int)
 }

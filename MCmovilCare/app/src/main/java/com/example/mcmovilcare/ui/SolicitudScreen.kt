@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,9 @@ import com.example.mcmovilcare.viewmodel.SolicitudUiState
 @Composable
 fun SolicitudScreen(
     uiState: SolicitudUiState,
+    puedeCrear: Boolean = true,
+    puedeEditar: Boolean = false,
+    puedeEliminar: Boolean = false,
     onEvent: (SolicitudUiEvent) -> Unit,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier
@@ -65,7 +69,7 @@ fun SolicitudScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Nueva solicitud",
+            text = if (uiState.solicitudEditandoId == null) "Nueva solicitud" else "Editar solicitud #${uiState.solicitudEditandoId}",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -143,7 +147,9 @@ fun SolicitudScreen(
                     .height(220.dp),
                 contentScale = ContentScale.Fit
             )
+        }
 
+        if (uiState.foto != null || uiState.fotoRuta != null) {
             OutlinedButton(
                 onClick = { onEvent(SolicitudUiEvent.FotoEliminada) },
                 modifier = Modifier.fillMaxWidth()
@@ -152,30 +158,41 @@ fun SolicitudScreen(
             }
         }
 
-        Button(
-            onClick = { onEvent(SolicitudUiEvent.Guardar) },
-            enabled = !uiState.guardando,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                if (uiState.guardando) "Guardando..." else "Registrar solicitud"
-            )
+        val puedeGuardar = if (uiState.solicitudEditandoId == null) puedeCrear else puedeEditar
+        if (puedeGuardar) {
+            Button(
+                onClick = { onEvent(SolicitudUiEvent.Guardar) },
+                enabled = !uiState.guardando,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    when {
+                        uiState.guardando -> "Guardando..."
+                        uiState.solicitudEditandoId == null -> "Registrar solicitud"
+                        else -> "Actualizar solicitud"
+                    }
+                )
+            }
+        }
+
+        if (uiState.solicitudEditandoId != null) {
+            OutlinedButton(
+                onClick = { onEvent(SolicitudUiEvent.CancelarEdicion) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Cancelar edición")
+            }
         }
 
         uiState.mensaje?.let { mensaje ->
             Text(
                 text = when (mensaje) {
-                    MensajeSolicitud.Guardada ->
-                        "Solicitud registrada correctamente"
-
-                    MensajeSolicitud.Error ->
-                        "No se pudo guardar la solicitud"
+                    MensajeSolicitud.Guardada -> "Solicitud registrada correctamente"
+                    MensajeSolicitud.Actualizada -> "Solicitud actualizada correctamente"
+                    MensajeSolicitud.Eliminada -> "Solicitud eliminada correctamente"
+                    MensajeSolicitud.Error -> "No se pudo completar la operación"
                 },
-                color = if (mensaje == MensajeSolicitud.Guardada) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                }
+                color = if (mensaje == MensajeSolicitud.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
         }
 
@@ -206,6 +223,21 @@ fun SolicitudScreen(
                                 ruta = ruta,
                                 contentDescription = "Fotografía de la solicitud #${solicitud.id}"
                             )
+                        }
+
+                        if (puedeEditar || puedeEliminar) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (puedeEditar) {
+                                    OutlinedButton(onClick = { onEvent(SolicitudUiEvent.Editar(solicitud)) }) {
+                                        Text("Editar")
+                                    }
+                                }
+                                if (puedeEliminar) {
+                                    OutlinedButton(onClick = { onEvent(SolicitudUiEvent.Eliminar(solicitud.id)) }) {
+                                        Text("Eliminar")
+                                    }
+                                }
+                            }
                         }
                     }
                 }

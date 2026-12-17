@@ -30,6 +30,17 @@ class SolicitudRepository(
         return dao.insertar(entity)
     }
 
+    suspend fun actualizar(solicitud: Solicitud) {
+        val remota = runCatching { api.actualizarSolicitud(solicitud.id, solicitud.toDto()) }
+            .getOrNull()
+        dao.sincronizar(listOf((remota?.toSolicitud() ?: solicitud).toEntity()))
+    }
+
+    suspend fun eliminar(id: Int) {
+        runCatching { api.eliminarSolicitud(id) }
+        dao.eliminarPorId(id)
+    }
+
     private fun SolicitudEntity.toDomain(): Solicitud = Solicitud(
         id = id,
         equipoId = equipoId,

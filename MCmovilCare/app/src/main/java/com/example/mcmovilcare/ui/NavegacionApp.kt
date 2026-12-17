@@ -152,7 +152,15 @@ fun NavegacionApp(modifier: Modifier = Modifier) {
                 val viewModel: SolicitudViewModel = viewModel()
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
                 LaunchedEffect(equipoId) { viewModel.cargarEquipo(equipoId) }
-                SolicitudScreen(uiState = uiState, onEvent = viewModel::onEvent, onVolver = { navController.popBackStack() })
+                val rol = sesion?.rol ?: ""
+                SolicitudScreen(
+                    uiState = uiState,
+                    puedeCrear = rol in listOf("CLIENTE", "ADMIN"),
+                    puedeEditar = rol in listOf("TECNICO", "SUPERVISOR", "ADMIN"),
+                    puedeEliminar = rol == "ADMIN",
+                    onEvent = viewModel::onEvent,
+                    onVolver = { navController.popBackStack() }
+                )
             }
         }
 

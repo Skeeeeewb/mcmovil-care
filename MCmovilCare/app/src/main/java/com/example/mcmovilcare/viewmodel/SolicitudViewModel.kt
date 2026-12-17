@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 
 sealed interface MensajeSolicitud {
     data object Guardada : MensajeSolicitud
+    data object Actualizada : MensajeSolicitud
+    data object Eliminada : MensajeSolicitud
     data object Error : MensajeSolicitud
 }
 
@@ -32,7 +34,8 @@ data class SolicitudUiState(
     val foto: Bitmap? = null,
     val fotoRuta: String? = null,
     val permisoCamaraDenegado: Boolean = false,
-    val solicitudes: List<Solicitud> = emptyList()
+    val solicitudes: List<Solicitud> = emptyList(),
+    val solicitudEditandoId: Int? = null
 )
 
 sealed interface SolicitudUiEvent {
@@ -41,6 +44,9 @@ sealed interface SolicitudUiEvent {
     data object FotoEliminada : SolicitudUiEvent
     data object PermisoCamaraDenegado : SolicitudUiEvent
     data object Guardar : SolicitudUiEvent
+    data class Editar(val solicitud: Solicitud) : SolicitudUiEvent
+    data class Eliminar(val solicitudId: Int) : SolicitudUiEvent
+    data object CancelarEdicion : SolicitudUiEvent
 }
 
 class SolicitudViewModel @JvmOverloads constructor(
@@ -112,6 +118,27 @@ class SolicitudViewModel @JvmOverloads constructor(
             }
 
             SolicitudUiEvent.Guardar -> guardarSolicitud()
+            is SolicitudUiEvent.Editar -> _uiState.update {
+                it.copy(
+                    solicitudEditandoId = event.solicitud.id,
+                    descripcion = event.solicitud.descripcion,
+                    fotoRuta = event.solicitud.fotoRuta,
+                    foto = null,
+                    errorDescripcion = null,
+                    mensaje = null
+                )
+            }
+            is SolicitudUiEvent.Eliminar -> eliminarSolicitud(event.solicitudId)
+            SolicitudUiEvent.CancelarEdicion -> _uiState.update {
+                it.copy(
+                    solicitudEditandoId = null,
+                    descripcion = "",
+                    errorDescripcion = null,
+                    foto = null,
+                    fotoRuta = null,
+                    mensaje = null
+                )
+            }
         }
     }
 
@@ -132,15 +159,23 @@ class SolicitudViewModel @JvmOverloads constructor(
         _uiState.update { it.copy(guardando = true) }
 
         viewModelScope.launch {
+            val editandoId = estado.solicitudEditandoId
             val solicitud = Solicitud(
-                id = 0,
+                id = editandoId ?: 0,
                 equipoId = equipoId,
                 descripcion = estado.descripcion.trim(),
-                estado = "Pendiente",
+                estado = estado.solicitudes.find { it.id == editandoId }?.estado ?: "Pendiente",
                 fotoRuta = estado.fotoRuta
             )
 
-            runCatching { solicitudRepository.guardar(solicitud) }
+            val resultado = runCatching {
+                if (editandoId == null) solicitudRepository.guardar(solicitud)
+                else {
+                    solicitudRepository.actualizar(solicitud)
+                    editandoId.toLong()
+                }
+            }
+            resultado
                 .onSuccess {
                     _uiState.update {
                         it.copy(
@@ -149,7 +184,8 @@ class SolicitudViewModel @JvmOverloads constructor(
                             guardando = false,
                             foto = null,
                             fotoRuta = null,
-                            mensaje = MensajeSolicitud.Guardada
+                            solicitudEditandoId = null,
+                            mensaje = if (editandoId == null) MensajeSolicitud.Guardada else MensajeSolicitud.Actualizada
                         )
                     }
                 }
@@ -161,6 +197,21 @@ class SolicitudViewModel @JvmOverloads constructor(
                         )
                     }
                 }
+        }
+    }
+
+    private fun eliminarSolicitud(id: Int) {
+        viewModelScope.launch {
+            runCatching { solicitudRepository.eliminar(id) }
+                .onSuccess {
+                    _uiState.update {
+                        val limpiando = if (it.solicitudEditandoId == id) {
+                            it.copy(solicitudEditandoId = null, descripcion = "", foto = null, fotoRuta = null, errorDescripcion = null)
+                        } else it
+                        limpiando.copy(mensaje = MensajeSolicitud.Eliminada)
+                    }
+                }
+                .onFailure { _uiState.update { it.copy(mensaje = MensajeSolicitud.Error) } }
         }
     }
 }

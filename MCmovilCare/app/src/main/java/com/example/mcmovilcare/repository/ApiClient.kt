@@ -61,6 +61,12 @@ interface McmovilApi {
     @POST("solicitudes")
     suspend fun crearSolicitud(@Body solicitud: SolicitudDto): SolicitudDto
 
+    @PUT("solicitudes/{id}")
+    suspend fun actualizarSolicitud(@Path("id") id: Int, @Body solicitud: SolicitudDto): SolicitudDto
+
+    @retrofit2.http.DELETE("solicitudes/{id}")
+    suspend fun eliminarSolicitud(@Path("id") id: Int): retrofit2.Response<Unit>
+
     @GET("atenciones/{id}/decision")
     suspend fun obtenerDecision(@Path("id") atencionId: Int): DecisionRespuestaDto
 
