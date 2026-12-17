@@ -126,4 +126,54 @@ class SolicitudViewModelTest {
         assertEquals(MensajeSolicitud.Error, viewModel.uiState.value.mensaje)
         assertEquals(false, viewModel.uiState.value.guardando)
     }
+
+    @Test
+    fun editaYActualizaSolicitudExistente() = runTest(dispatcher) {
+        coEvery { solicitudRepository.actualizar(any()) } returns Unit
+        val viewModel = viewModel()
+        val solicitud = Solicitud(1, 1, "Original", "Pendiente")
+
+        viewModel.onEvent(SolicitudUiEvent.Editar(solicitud))
+        viewModel.onEvent(SolicitudUiEvent.DescripcionCambiada("Descripcion editada"))
+        viewModel.onEvent(SolicitudUiEvent.Guardar)
+
+        assertEquals(MensajeSolicitud.Actualizada, viewModel.uiState.value.mensaje)
+        assertNull(viewModel.uiState.value.solicitudEditandoId)
+        coVerify { solicitudRepository.actualizar(match { it.id == 1 && it.descripcion == "Descripcion editada" }) }
+    }
+
+    @Test
+    fun cancelaEdicionYEliminaSolicitud() = runTest(dispatcher) {
+        coEvery { solicitudRepository.eliminar(any()) } returns Unit
+        val viewModel = viewModel()
+        val solicitud = Solicitud(1, 1, "Original", "Pendiente")
+
+        viewModel.onEvent(SolicitudUiEvent.Editar(solicitud))
+        viewModel.onEvent(SolicitudUiEvent.CancelarEdicion)
+        assertNull(viewModel.uiState.value.solicitudEditandoId)
+
+        viewModel.onEvent(SolicitudUiEvent.Editar(solicitud))
+        viewModel.onEvent(SolicitudUiEvent.Eliminar(1))
+
+        assertEquals(MensajeSolicitud.Eliminada, viewModel.uiState.value.mensaje)
+        assertNull(viewModel.uiState.value.solicitudEditandoId)
+        coVerify { solicitudRepository.eliminar(1) }
+    }
+
+    @Test
+    fun errorAlEliminarMuestraMensaje() = runTest(dispatcher) {
+        coEvery { solicitudRepository.eliminar(any()) } throws IOException("Sin conexion")
+        val viewModel = viewModel()
+
+        viewModel.onEvent(SolicitudUiEvent.Eliminar(1))
+
+        assertEquals(MensajeSolicitud.Error, viewModel.uiState.value.mensaje)
+    }
+
+    @Test
+    fun permisoCamaraDenegadoActualizaEstado() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.onEvent(SolicitudUiEvent.PermisoCamaraDenegado)
+        assertEquals(true, viewModel.uiState.value.permisoCamaraDenegado)
+    }
 }

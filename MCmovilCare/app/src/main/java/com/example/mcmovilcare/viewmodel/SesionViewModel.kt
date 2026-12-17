@@ -7,6 +7,7 @@ import com.example.mcmovilcare.model.SesionUsuario
 import com.example.mcmovilcare.repository.AuthRepository
 import com.example.mcmovilcare.repository.SesionLocalRepository
 import com.example.mcmovilcare.repository.SesionManager
+import kotlin.jvm.JvmOverloads
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,8 +23,10 @@ data class SesionUiState(
     val codigoDemo: String? = null
 )
 
-class SesionViewModel(application: Application) : AndroidViewModel(application) {
-    private val repo = AuthRepository(sesionLocal = SesionLocalRepository(application))
+class SesionViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repo: AuthRepository = AuthRepository(sesionLocal = SesionLocalRepository(application))
+) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(SesionUiState(sesion = repo.sesionActual()))
     val uiState: StateFlow<SesionUiState> = _uiState.asStateFlow()
