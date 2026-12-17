@@ -23,6 +23,10 @@ fun InicioScreen(
     onCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val esAdmin = rol == "ADMIN"
+    val esSupervisor = rol == "SUPERVISOR"
+    val puedeGestionOperativa = rol == "ADMIN" || rol == "SUPERVISOR" || rol == "TECNICO"
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -35,6 +39,17 @@ fun InicioScreen(
 
         Button(onClick = onEquiposClick, modifier = Modifier.fillMaxWidth()) { Text("Mis equipos") }
         Button(onClick = onAtencionesClick, modifier = Modifier.fillMaxWidth()) { Text("Mis atenciones") }
+
+        if (puedeGestionOperativa) {
+            Text("Acceso operativo: puedes revisar y gestionar atenciones según tu rol.")
+        }
+        if (esSupervisor || esAdmin) {
+            Text("Acceso supervisor/admin: puedes gestionar información operativa del taller.")
+        }
+        if (esAdmin) {
+            Text("Acceso admin: control total de usuarios y mantenimiento.")
+        }
+
         OutlinedButton(onClick = onPerfilClick, modifier = Modifier.fillMaxWidth()) { Text("Mi perfil") }
         OutlinedButton(onClick = onCerrarSesion, modifier = Modifier.fillMaxWidth()) { Text("Cerrar sesión") }
     }

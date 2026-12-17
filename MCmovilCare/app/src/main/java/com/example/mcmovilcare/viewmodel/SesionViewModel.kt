@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.mcmovilcare.model.SesionUsuario
 import com.example.mcmovilcare.repository.AuthRepository
 import com.example.mcmovilcare.repository.SesionLocalRepository
+import com.example.mcmovilcare.repository.SesionManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,6 +64,7 @@ class SesionViewModel(application: Application) : AndroidViewModel(application) 
 
     fun sesionExpirada() {
         repo.limpiarSesionLocal()
+        SesionManager.consumirEvento()
         _uiState.update { SesionUiState(error = "La sesión expiró. Inicia sesión nuevamente.") }
     }
 

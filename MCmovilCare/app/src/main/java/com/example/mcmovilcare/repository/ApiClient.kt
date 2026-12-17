@@ -100,13 +100,17 @@ object ApiClient {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .addInterceptor { chain ->
-            val request = chain.request().newBuilder()
+            val requestBuilder = chain.request().newBuilder()
                 .header("Ngrok-Skip-Browser-Warning", "1")
             val token = tokenProveedor?.invoke()
             if (!token.isNullOrBlank()) {
-                request.header("Authorization", "Bearer $token")
+                requestBuilder.header("Authorization", "Bearer $token")
             }
-            chain.proceed(request.build())
+            val response = chain.proceed(requestBuilder.build())
+            if (response.code == 401 && !token.isNullOrBlank()) {
+                SesionManager.notificarSesionExpirada()
+            }
+            response
         }
         .build()
 

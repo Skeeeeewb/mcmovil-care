@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.mcmovilcare.repository.SesionManager
 import com.example.mcmovilcare.viewmodel.AtencionesViewModel
 import com.example.mcmovilcare.viewmodel.DetalleAtencionViewModel
 import com.example.mcmovilcare.viewmodel.DetalleEquipoViewModel
@@ -48,6 +49,14 @@ fun NavegacionApp(modifier: Modifier = Modifier) {
     val sesionViewModel: SesionViewModel = viewModel()
     val sesionState by sesionViewModel.uiState.collectAsStateWithLifecycle()
     val sesion = sesionState.sesion
+    val sesionExpirada by SesionManager.sesionExpirada.collectAsStateWithLifecycle()
+
+    LaunchedEffect(sesionExpirada) {
+        if (sesionExpirada) {
+            sesionViewModel.sesionExpirada()
+            navController.navigate(Rutas.LOGIN) { popUpTo(0) { inclusive = true } }
+        }
+    }
 
     NavHost(
         navController = navController,
