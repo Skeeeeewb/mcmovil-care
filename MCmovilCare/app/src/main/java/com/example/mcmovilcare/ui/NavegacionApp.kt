@@ -20,9 +20,14 @@ import com.example.mcmovilcare.viewmodel.AtencionesViewModel
 import com.example.mcmovilcare.viewmodel.DetalleAtencionViewModel
 import com.example.mcmovilcare.viewmodel.DetalleEquipoViewModel
 import com.example.mcmovilcare.viewmodel.EquiposViewModel
+import com.example.mcmovilcare.viewmodel.SesionViewModel
 import com.example.mcmovilcare.viewmodel.SolicitudViewModel
 
 private object Rutas {
+    const val LOGIN = "login"
+    const val REGISTRO = "registro"
+    const val RECUPERAR = "recuperar"
+    const val PERFIL = "perfil"
     const val INICIO = "inicio"
     const val EQUIPOS = "equipos"
     const val ATENCIONES = "atenciones"
@@ -33,142 +38,106 @@ private object Rutas {
     const val ARG_ATENCION_ID = "atencionId"
 
     fun detalleEquipo(id: Int) = "detalle/$id"
-
     fun solicitud(id: Int) = "solicitud/$id"
-
     fun detalleAtencion(id: Int) = "detalleAtencion/$id"
 }
 
 @Composable
 fun NavegacionApp(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    val sesionViewModel: SesionViewModel = viewModel()
+    val sesionState by sesionViewModel.uiState.collectAsStateWithLifecycle()
+    val sesion = sesionState.sesion
 
     NavHost(
         navController = navController,
-        startDestination = Rutas.INICIO,
+        startDestination = if (sesion == null) Rutas.LOGIN else Rutas.INICIO,
         modifier = modifier
     ) {
-        composable(Rutas.INICIO) {
-            InicioScreen(
-                onEquiposClick = { navController.navigate(Rutas.EQUIPOS) },
-                onAtencionesClick = { navController.navigate(Rutas.ATENCIONES) }
+        composable(Rutas.LOGIN) {
+            LaunchedEffect(sesion) { if (sesion != null) navController.navigate(Rutas.INICIO) { popUpTo(Rutas.LOGIN) { inclusive = true } } }
+            LoginScreen(
+                cargando = sesionState.cargando,
+                error = sesionState.error,
+                onLogin = { e, p -> sesionViewModel.login(e, p) },
+                onIrRegistro = { sesionViewModel.limpiarMensajes(); navController.navigate(Rutas.REGISTRO) },
+                onIrRecuperar = { sesionViewModel.limpiarMensajes(); navController.navigate(Rutas.RECUPERAR) }
             )
+        }
+        composable(Rutas.REGISTRO) {
+            LaunchedEffect(sesion) { if (sesion != null) navController.navigate(Rutas.INICIO) { popUpTo(Rutas.LOGIN) { inclusive = true } } }
+            RegistroScreen(sesionState.cargando, sesionState.error, onRegistrar = { n, e, p -> sesionViewModel.registrar(n, e, p) }, onVolver = { navController.popBackStack() })
+        }
+        composable(Rutas.RECUPERAR) {
+            RecuperarPasswordScreen(sesionState.cargando, sesionState.error, sesionState.mensaje, sesionState.codigoDemo, onSolicitarCodigo = { sesionViewModel.recuperar(it) }, onRestablecer = { e, c, p -> sesionViewModel.restablecer(e, c, p) }, onVolver = { navController.popBackStack() })
+        }
+        composable(Rutas.PERFIL) {
+            val actual = sesion ?: return@composable
+            PerfilScreen(actual, sesionState.cargando, sesionState.error, sesionState.mensaje, onGuardar = { n, e -> sesionViewModel.actualizarPerfil(n, e) }, onCerrarSesion = { sesionViewModel.logout(); navController.navigate(Rutas.LOGIN) { popUpTo(0) { inclusive = true } } }, onVolver = { navController.popBackStack() })
+        }
+        composable(Rutas.INICIO) {
+            val actual = sesion
+            if (actual == null) {
+                LaunchedEffect(Unit) { navController.navigate(Rutas.LOGIN) { popUpTo(0) { inclusive = true } } }
+            } else {
+                InicioScreen(
+                    nombreUsuario = actual.nombre,
+                    rol = actual.rol,
+                    onEquiposClick = { navController.navigate(Rutas.EQUIPOS) },
+                    onAtencionesClick = { navController.navigate(Rutas.ATENCIONES) },
+                    onPerfilClick = { sesionViewModel.limpiarMensajes(); navController.navigate(Rutas.PERFIL) },
+                    onCerrarSesion = { sesionViewModel.logout(); navController.navigate(Rutas.LOGIN) { popUpTo(0) { inclusive = true } } }
+                )
+            }
         }
 
         composable(Rutas.EQUIPOS) {
             val viewModel: EquiposViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
             Column {
-                OutlinedButton(
-                    onClick = { navController.popBackStack() },
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp)
-                ) {
-                    Text("Volver al inicio")
-                }
-
-                EquiposScreen(
-                    uiState = uiState,
-                    onEquipoClick = { navController.navigate(Rutas.detalleEquipo(it)) }
-                )
+                OutlinedButton(onClick = { navController.popBackStack() }, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) { Text("Volver al inicio") }
+                EquiposScreen(uiState = uiState, onEquipoClick = { navController.navigate(Rutas.detalleEquipo(it)) })
             }
         }
 
-        composable(
-            route = Rutas.DETALLE_EQUIPO,
-            arguments = listOf(
-                navArgument(Rutas.ARG_EQUIPO_ID) { type = NavType.IntType }
-            )
-        ) { entry ->
+        composable(route = Rutas.DETALLE_EQUIPO, arguments = listOf(navArgument(Rutas.ARG_EQUIPO_ID) { type = NavType.IntType })) { entry ->
             val equipoId = entry.arguments?.getInt(Rutas.ARG_EQUIPO_ID)
-
             if (equipoId != null) {
                 val viewModel: DetalleEquipoViewModel = viewModel()
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(equipoId) {
-                    viewModel.cargarEquipo(equipoId)
-                }
-
-                DetalleEquipoScreen(
-                    uiState = uiState,
-                    onSolicitarAtencion = { navController.navigate(Rutas.solicitud(it)) },
-                    onVolver = { navController.popBackStack() }
-                )
+                LaunchedEffect(equipoId) { viewModel.cargarEquipo(equipoId) }
+                DetalleEquipoScreen(uiState = uiState, onSolicitarAtencion = { navController.navigate(Rutas.solicitud(it)) }, onVolver = { navController.popBackStack() })
             }
         }
 
-        composable(
-            route = Rutas.SOLICITUD,
-            arguments = listOf(
-                navArgument(Rutas.ARG_EQUIPO_ID) { type = NavType.IntType }
-            )
-        ) { entry ->
+        composable(route = Rutas.SOLICITUD, arguments = listOf(navArgument(Rutas.ARG_EQUIPO_ID) { type = NavType.IntType })) { entry ->
             val equipoId = entry.arguments?.getInt(Rutas.ARG_EQUIPO_ID)
-
             if (equipoId != null) {
                 val viewModel: SolicitudViewModel = viewModel()
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(equipoId) {
-                    viewModel.cargarEquipo(equipoId)
-                }
-
-                SolicitudScreen(
-                    uiState = uiState,
-                    onEvent = viewModel::onEvent,
-                    onVolver = { navController.popBackStack() }
-                )
+                LaunchedEffect(equipoId) { viewModel.cargarEquipo(equipoId) }
+                SolicitudScreen(uiState = uiState, onEvent = viewModel::onEvent, onVolver = { navController.popBackStack() })
             }
         }
 
         composable(Rutas.ATENCIONES) {
             val viewModel: AtencionesViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
             Column {
-                OutlinedButton(
-                    onClick = { navController.popBackStack() },
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp)
-                ) {
-                    Text("Volver al inicio")
-                }
-
-                AtencionesScreen(
-                    uiState = uiState,
-                    onAtencionClick = { navController.navigate(Rutas.detalleAtencion(it)) }
-                )
+                OutlinedButton(onClick = { navController.popBackStack() }, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) { Text("Volver al inicio") }
+                AtencionesScreen(uiState = uiState, onAtencionClick = { navController.navigate(Rutas.detalleAtencion(it)) })
             }
         }
 
-        composable(
-            route = Rutas.DETALLE_ATENCION,
-            arguments = listOf(
-                navArgument(Rutas.ARG_ATENCION_ID) { type = NavType.IntType }
-            )
-        ) { entry ->
+        composable(route = Rutas.DETALLE_ATENCION, arguments = listOf(navArgument(Rutas.ARG_ATENCION_ID) { type = NavType.IntType })) { entry ->
             val atencionId = entry.arguments?.getInt(Rutas.ARG_ATENCION_ID)
-
             if (atencionId != null) {
                 val viewModel: DetalleAtencionViewModel = viewModel()
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(atencionId) {
-                    viewModel.cargarAtencion(atencionId)
-                }
-
+                LaunchedEffect(atencionId) { viewModel.cargarAtencion(atencionId) }
                 Column {
-                    OutlinedButton(
-                        onClick = { navController.popBackStack() },
-                        modifier = Modifier.padding(start = 16.dp, top = 8.dp)
-                    ) {
-                        Text("Volver a mis atenciones")
-                    }
-
-                    DetalleAtencionScreen(
-                        uiState = uiState,
-                        onEvent = viewModel::onEvent
-                    )
+                    OutlinedButton(onClick = { navController.popBackStack() }, modifier = Modifier.padding(start = 16.dp, top = 8.dp)) { Text("Volver a mis atenciones") }
+                    DetalleAtencionScreen(uiState = uiState, onEvent = viewModel::onEvent)
                 }
             }
         }

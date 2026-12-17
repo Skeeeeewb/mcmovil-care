@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,8 +15,12 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun InicioScreen(
+    nombreUsuario: String,
+    rol: String,
     onEquiposClick: () -> Unit,
     onAtencionesClick: () -> Unit,
+    onPerfilClick: () -> Unit,
+    onCerrarSesion: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -24,25 +29,13 @@ fun InicioScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            text = "MCmovil Care",
-            style = MaterialTheme.typography.headlineMedium
-        )
-
+        Text(text = "MCmovil Care", style = MaterialTheme.typography.headlineMedium)
+        Text("Hola, $nombreUsuario ($rol)")
         Text("Selecciona una opción")
 
-        Button(
-            onClick = onEquiposClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Mis equipos")
-        }
-
-        Button(
-            onClick = onAtencionesClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Mis atenciones")
-        }
+        Button(onClick = onEquiposClick, modifier = Modifier.fillMaxWidth()) { Text("Mis equipos") }
+        Button(onClick = onAtencionesClick, modifier = Modifier.fillMaxWidth()) { Text("Mis atenciones") }
+        OutlinedButton(onClick = onPerfilClick, modifier = Modifier.fillMaxWidth()) { Text("Mi perfil") }
+        OutlinedButton(onClick = onCerrarSesion, modifier = Modifier.fillMaxWidth()) { Text("Cerrar sesión") }
     }
 }

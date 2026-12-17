@@ -1,12 +1,21 @@
 package com.example.mcmovilcare.repository
 
+import android.content.Context
 import com.example.mcmovilcare.BuildConfig
 import com.example.mcmovilcare.model.AtencionDto
+import com.example.mcmovilcare.model.AuthResponse
 import com.example.mcmovilcare.model.DecisionDto
 import com.example.mcmovilcare.model.DecisionRespuestaDto
 import com.example.mcmovilcare.model.EquipoDto
+import com.example.mcmovilcare.model.LoginRequest
+import com.example.mcmovilcare.model.MensajeApiResponse
+import com.example.mcmovilcare.model.PerfilUpdateRequest
 import com.example.mcmovilcare.model.ProductoDto
+import com.example.mcmovilcare.model.RecuperarPasswordRequest
+import com.example.mcmovilcare.model.RegistroRequest
+import com.example.mcmovilcare.model.RestablecerPasswordRequest
 import com.example.mcmovilcare.model.SolicitudDto
+import com.example.mcmovilcare.model.UsuarioDto
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -53,6 +62,29 @@ interface McmovilApi {
     ): DecisionRespuestaDto
 }
 
+interface AuthApi {
+    @POST("auth/register")
+    suspend fun register(@Body request: RegistroRequest): AuthResponse
+
+    @POST("auth/login")
+    suspend fun login(@Body request: LoginRequest): AuthResponse
+
+    @POST("auth/logout")
+    suspend fun logout(): MensajeApiResponse
+
+    @POST("auth/recuperar")
+    suspend fun recuperar(@Body request: RecuperarPasswordRequest): MensajeApiResponse
+
+    @POST("auth/restablecer")
+    suspend fun restablecer(@Body request: RestablecerPasswordRequest): MensajeApiResponse
+
+    @GET("auth/perfil")
+    suspend fun perfil(): UsuarioDto
+
+    @PUT("auth/perfil")
+    suspend fun actualizarPerfil(@Body request: PerfilUpdateRequest): UsuarioDto
+}
+
 interface DummyJsonApi {
 
     @GET("products/{id}")
@@ -61,25 +93,35 @@ interface DummyJsonApi {
 
 object ApiClient {
 
-    private val cliente = OkHttpClient.Builder()
+    @Volatile
+    var tokenProveedor: (() -> String?)? = null
+
+    private val clienteBackend = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .addInterceptor { chain ->
-            chain.proceed(
-                chain.request().newBuilder()
-                    .header("Ngrok-Skip-Browser-Warning", "1")
-                    .build()
-            )
+            val request = chain.request().newBuilder()
+                .header("Ngrok-Skip-Browser-Warning", "1")
+            val token = tokenProveedor?.invoke()
+            if (!token.isNullOrBlank()) {
+                request.header("Authorization", "Bearer $token")
+            }
+            chain.proceed(request.build())
         }
         .build()
 
-    private fun retrofits(baseUrl: String): Retrofit = Retrofit.Builder()
+    private val clientePublico = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
+        .build()
+
+    private fun retrofits(baseUrl: String, client: OkHttpClient): Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
-        .client(cliente)
+        .client(client)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-    val mcmovilApi: McmovilApi by lazy { retrofits(BASE_URL).create(McmovilApi::class.java) }
-
-    val dummyJsonApi: DummyJsonApi by lazy { retrofits(DUMMY_JSON_URL).create(DummyJsonApi::class.java) }
+    val mcmovilApi: McmovilApi by lazy { retrofits(BASE_URL, clienteBackend).create(McmovilApi::class.java) }
+    val authApi: AuthApi by lazy { retrofits(BASE_URL, clienteBackend).create(AuthApi::class.java) }
+    val dummyJsonApi: DummyJsonApi by lazy { retrofits(DUMMY_JSON_URL, clientePublico).create(DummyJsonApi::class.java) }
 }
