@@ -14,9 +14,9 @@
 | D-006 | Base de entrega EV4 en `main` y tag `ev4-final` (mismo commit) | `git log`, `git tag`, `git merge-base` | Verificada | `302cdd5`. |
 | D-007 | Crear rama `eft/transversal` desde `main/ev4-final` | Comando Git ejecutado en sesión 2026-12-16 | Verificada | Rama local creada; no push. |
 
-## Decisiones pendientes (requieren aprobación)
+## Decisiones (aprobadas en esta sesión)
 
-### D-008 — Arquitectura de autenticación y 4 roles (CRÍTICA)
+### D-008 — Arquitectura de autenticación y 4 roles (CRÍTICA) — APROBADA
 
 **Problema:** EFT exige 4 roles con privilegios diferenciados, login/registro/recuperación/modificación de perfil y autorización en backend.
 
@@ -45,9 +45,9 @@
 - **Dificultad defensa:** Mala (fácilmente refutable).
 - **Impacto:** insuficiente para pauta.
 
-**Recomendación:** Alternativa A. Cumple pauta y mantiene defensa viable.
+**Recomendación/estado:** Alternativa A **aprobada e implementada** (auth simple + 4 roles).
 
-### D-009 — Modelo de 4 roles (CRÍTICA)
+### D-009 — Modelo de 4 roles (CRÍTICA) — APROBADA
 
 **Problema:** la pauta exige mínimo 4 roles con privilegios diferenciados.
 
@@ -65,7 +65,7 @@
 - **Ventajas:** simple.
 - **Desventajas:** menos creíble para el contexto de servicio técnico; privilegios más artificiales.
 
-**Recomendación:** Alternativa A.
+**Recomendación/estado:** Alternativa A **aprobada e implementada** (roles de negocio MCmovil Care).
 
 ### D-010 — Recuperación de contraseña (CRÍTICA)
 
@@ -86,9 +86,9 @@
 - **Ventajas:** fácil.
 - **Desventajas:** probablemente no cumpla “recuperación de contraseña” desde flujo usuario.
 
-**Recomendación/estado:** Alternativa A **aprobada e implementada (B1/B2)**. Se debe documentar en README/defensa que `codigoDemo` es una simulación académica local porque no hay proveedor de correo configurado.
+**Recomendación/estado:** Alternativa A **aprobada e implementada (B1/B2)**. `codigoDemo` es una simulación académica local porque no hay proveedor de correo configurado.
 
-### D-011 — “Microservicios necesarios” (ALTA)
+### D-011 — “Microservicios necesarios” (ALTA) — APROBADA
 
 **Problema:** PDF exige “microservicios necesarios…”; hoy existe 1 backend monolítico (`mcmovil-api`).
 
@@ -106,9 +106,9 @@
 - **Ventajas:** muy explícito.
 - **Desventajas:** sobreingeniería y alto riesgo para demo/defensa.
 
-**Recomendación:** preguntar/confirmar criterio del docente; si no hay confirmación, implementar B mínima solo cuando el resto del crítico esté estable.
+**Recomendación/estado:** Alternativa A (M1) **aprobada**: mantener 1 backend modular y justificar (decisión aprobada).
 
-### D-012 — Estrategia de CRUD UI (ALTA)
+### D-012 — Estrategia de CRUD UI (ALTA) — APROBADA
 
 **Problema:** backend tiene CRUD para varias entidades, pero UI no lo expone completo.
 
@@ -123,7 +123,7 @@
 - **Ventajas:** menos navegación.
 - **Desventajas:** UX confusa y peor defensa.
 
-**Recomendación:** A.
+**Recomendación/estado:** Alternativa A **aprobada e implementada** (CRUD por rol).
 
 ## Formato para nuevas decisiones
 

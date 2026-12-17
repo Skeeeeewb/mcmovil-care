@@ -112,3 +112,12 @@ Una tarea solo pasa a “Hecho” si:
 2. Se ejecutó prueba correspondiente (o se deja explícito “No comprobado”).
 3. El responsable puede explicar el cambio.
 4. El usuario aprobó el commit.
+
+## Estado final verificado (2026-12-17)
+
+- Rama de trabajo: `eft/transversal` en `20c5fa4fe3346f29071e66072b1cf52161b6957e`.
+- Tests Android: 22 suites / 84 tests; cobertura Android en scope configurado: 80.0% instrucciones / 56.9% ramas.
+- Tests backend: 5 suites / 22 tests.
+- APK release: `MCmovilCare/app/release/mcmovil-care-release.apk`; SHA-256 `b4a4c65c2648055f46805693b4b07a2d03fb9b99055459d3863ad716706be54d`; firma v2 verificada.
+- Runtime E2E con MySQL, backend y dispositivo/emulador no fue posible en el entorno de esta sesión; ver `docs/evidencias/C4A_VERIFICACION.md`.
+- Documentos actualizados: `docs/eft/MATRIZ_PAUTA.md`, `docs/eft/DEFENSA.md`, `docs/eft/DECISIONES.md`, `docs/evidencias/C4A_VERIFICACION.md`.
