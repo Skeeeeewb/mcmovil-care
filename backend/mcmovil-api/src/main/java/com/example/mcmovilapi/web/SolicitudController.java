@@ -2,6 +2,7 @@ package com.example.mcmovilapi.web;
 
 import com.example.mcmovilapi.domain.Solicitud;
 import com.example.mcmovilapi.service.SolicitudService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -41,12 +42,12 @@ public class SolicitudController {
     }
 
     @PostMapping
-    public ResponseEntity<Solicitud> crear(@RequestBody Solicitud solicitud) {
+    public ResponseEntity<Solicitud> crear(@Valid @RequestBody Solicitud solicitud) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.crear(solicitud));
     }
 
     @PutMapping("/{id}")
-    public Solicitud actualizar(@PathVariable Integer id, @RequestBody Solicitud solicitud) {
+    public Solicitud actualizar(@PathVariable Integer id, @Valid @RequestBody Solicitud solicitud) {
         return service.actualizar(id, solicitud);
     }
 

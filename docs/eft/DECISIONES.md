@@ -72,8 +72,9 @@
 **Problema:** la pauta exige recuperación de contraseña; no hay correo/SMTP configurado.
 
 #### Alternativa A (recomendada): código de recuperación temporal en BD (modo académico)
-- Usuario solicita recuperación con correo; backend genera código temporal (expira) y lo guarda hasheado/en texto temporal según diseño simple.
-- En entorno académico se muestra el código por respuesta de desarrollo o pantalla de “simulación de correo” solo si se justifica claramente; preferir flujo realista con endpoint de verificación.
+- Usuario solicita recuperación con correo; backend genera código temporal (expira 15 min) y lo guarda en BD.
+- Endpoint `POST /api/auth/recuperar` genera el código y responde mensaje genérico + `codigoDemo` para pruebas locales/defensa (sin SMTP).
+- Endpoint `POST /api/auth/restablecer` valida correo + código + expiración + uso único y actualiza contraseña con BCrypt.
 - **Ventajas:** implementable localmente, defendible, no depende de SMTP.
 - **Desventajas:** no envía correo real.
 
@@ -85,7 +86,7 @@
 - **Ventajas:** fácil.
 - **Desventajas:** probablemente no cumpla “recuperación de contraseña” desde flujo usuario.
 
-**Recomendación:** Alternativa A, documentando honestamente que es flujo académico local sin proveedor de correo.
+**Recomendación/estado:** Alternativa A **aprobada e implementada (B1/B2)**. Se debe documentar en README/defensa que `codigoDemo` es una simulación académica local porque no hay proveedor de correo configurado.
 
 ### D-011 — “Microservicios necesarios” (ALTA)
 
